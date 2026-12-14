@@ -49,3 +49,6 @@ A PC can reduce receiver overhead and make the image easier to view, but it cann
 ## Important limitation
 
 No real Old 3DS has been connected to this build in CI. The workflow proves that the PC bundle and 3DS files can be assembled; it does not prove live streaming, game compatibility, or a particular FPS/latency. Those need to be measured on your console and Wi-Fi network.
+
+
+Builds are published as workflow artifacts from the latest successful GitHub Actions run.
