@@ -28,9 +28,13 @@ The Windows build now packages a small Choccy desktop shell with two tabs. The 3
 
 ## Build and downloads
 
-Open the repository's **Actions** tab and download the latest successful **choccy-builds** artifact. It contains:
+**Latest successful build (run #8):** [Download the `choccy-builds` ZIP](https://github.com/ImBlindCarlNotStupid/o3DS-display-program/actions/runs/49613830473/artifacts/16914717923). You can also [open the build page](https://github.com/ImBlindCarlNotStupid/o3DS-display-program/actions/runs/49613830473) to see its logs and artifacts, or [browse all builds](https://github.com/ImBlindCarlNotStupid/o3DS-display-program/actions/workflows/build.yml).
+
+The artifact contains:
 - `Choccy-Windows.zip` — Choccy shell, private Java runtime, and Chokistream JAR.
 - `Choccy-3DS-Client.zip` — upstream ChirunoMod companion files.
+
+GitHub Actions artifacts expire after a limited retention period; use the latest successful run from the workflow page if this link has expired.
 
 ## Upstream projects and attribution
 
