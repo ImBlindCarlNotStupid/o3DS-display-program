@@ -1,4 +1,4 @@
-name: Build release bundles
+name: Build Choccy
 
 on:
   push:
@@ -32,17 +32,25 @@ jobs:
         working-directory: upstream/Chokistream
         run: .\gradlew.bat --no-daemon clean build
 
-      - name: Package Windows executable
+      - name: Build Choccy desktop shell
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'build/app-input' | Out-Null
+          javac --release 17 -d build/classes src/choccy/ChoccyApp.java
+          jar --create --file build/app-input/choccy.jar --main-class choccy.ChoccyApp -C build/classes .
+          Copy-Item 'upstream/Chokistream/build/libs/chokistream.jar' 'build/app-input/chokistream.jar'
+          if (-not (Test-Path 'build/app-input/chokistream.jar')) { throw 'Chokistream JAR missing.' }
+
+      - name: Package Choccy Windows application
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path 'dist/windows' | Out-Null
-          $jar = 'upstream/Chokistream/build/libs/chokistream.jar'
-          if (-not (Test-Path $jar)) { throw "Expected receiver JAR not found: $jar" }
-          jpackage --type app-image --name 'o3DS Display' --input 'upstream/Chokistream/build/libs' --main-jar 'chokistream.jar' --main-class 'chokistream.Main' --dest 'dist/windows' --app-version '0.1.0'
-          $exe = 'dist/windows/o3DS Display/o3DS Display.exe'
+          jpackage --type app-image --name 'Choccy' --input 'build/app-input' --main-jar 'choccy.jar' --main-class 'choccy.ChoccyApp' --dest 'dist/windows' --app-version '0.2.0' --vendor 'Choccy contributors'
+          $exe = 'dist/windows/Choccy/Choccy.exe'
           if (-not (Test-Path $exe)) { throw "jpackage did not create the expected executable: $exe" }
-          Compress-Archive -Path 'dist/windows/o3DS Display' -DestinationPath 'dist/o3DS-Display-Windows.zip' -Force
+          Compress-Archive -Path 'dist/windows/Choccy' -DestinationPath 'dist/Choccy-Windows.zip' -Force
 
       - name: Download Old 3DS companion files
         shell: pwsh
@@ -59,12 +67,12 @@ jobs:
           - Install ChLoad_HIMEM.cia only when using games that require Old 3DS extended-memory mode.
           These files are from ChainSwordCS/ChirunoMod v0.2.2.
           '@ | Set-Content -Encoding utf8 'dist/3ds/INSTALL.txt'
-          Compress-Archive -Path 'dist/3ds/*' -DestinationPath 'dist/o3DS-3DS-Client.zip' -Force
+          Compress-Archive -Path 'dist/3ds/*' -DestinationPath 'dist/Choccy-3DS-Client.zip' -Force
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: o3DS-display-builds
+          name: choccy-builds
           path: dist/**
           if-no-files-found: error
           retention-days: 30
