@@ -2,78 +2,45 @@
 
 A Windows application and Old 3DS companion project for displaying or running games from a physical original Nintendo 3DS.
 
-> **Status:** The current build is a compatibility baseline that packages the upstream Chokistream receiver and ChirunoMod companion files. The two-mode interface described below is the planned architecture; PC-side rendering is not implemented yet.
-
 ## Two rendering modes
 
-Choccy is planned around two clearly separated modes:
-
 ### 1. 3DS-side rendering
-
-The physical Old 3DS runs the game and captures its actual screens. ChirunoMod sends the captured frames over the network, and the Windows receiver displays them.
-
-- Preserves the real console's game execution and graphics.
-- Requires a stable local network.
-- Current baseline: ChirunoMod + Chokistream.
-- The current build supports this mode only.
+The physical Old 3DS runs the game and captures its actual screens. ChirunoMod sends the captured frames over the network, and the bundled Chokistream receiver displays them. In Choccy, open **3DS-side rendering** and choose **Launch Chokistream receiver**.
 
 ### 2. PC-side rendering
+The Windows PC runs Azahar and renders the game. The physical 3DS supplies requested game resources through Artic Base. This is **not screen mirroring**.
 
-The physical 3DS supplies game resources to a compatible emulator running on the PC. The emulator executes and renders the game on the PC.
+In Choccy, open **PC-side rendering**, select your Azahar executable, start Artic Base Server on the 3DS, select the game to broadcast, enter the address shown on the console, and launch Azahar. In Azahar, use **File → Connect to Artic Base** and enter the same address. Choccy does not automate the protocol handshake; Azahar owns that integration.
 
-The most directly relevant documented project is Azahar's Artic Base integration. Artic Base is not a screen-mirroring protocol: it forwards filesystem/resource requests from a compatible emulator to the console. This means the PC is running the game, while the console serves requested data. It requires a compatible emulator, a suitable console-side component, and a stable connection. The upstream project warns that loading can be slower than using a local game dump.
+Artic Base Server is a Luma3DS 3GX plugin/application. Upstream currently documents Luma3DS v13.1.1 or newer as a requirement. Read the upstream instructions and back up the game's save before first use. Artic's upstream documentation warns that loading may be 2–5 times slower than local game data and that a stable connection is required. Repeatedly requested resources benefit from its in-memory cache.
 
-- Potentially allows the PC to handle emulation and graphics rendering.
-- Does not reproduce the exact live screen output of the physical 3DS.
-- May have slower loading and compatibility limitations.
-- Must remain optional and separate from 3DS-side rendering.
+## Performance approach
 
-## Interface plan
+- Keep the Old 3DS work and protocol unchanged; the console has limited CPU and memory resources.
+- Use a stable private LAN you control. Ethernet for the PC and 2.4 GHz Wi-Fi for the 3DS on the same LAN is a sensible starting point.
+- Do not add a second proxy/cache, compression layer, or protocol rewrite in front of Artic. These can add latency, memory pressure, or compatibility problems.
+- Start with Azahar's normal defaults, then tune graphics for the PC separately. Higher render resolution affects PC rendering load, not the amount of game data the console must serve.
+- No performance improvement is claimed until tested with the same console, title, and network.
 
-The Windows app should eventually present two top-level tabs:
+## Build status
 
-- **3DS-side rendering**
-- **PC-side rendering**
+The Windows build now packages a small Choccy desktop shell with two tabs. The 3DS-side tab launches the bundled Chokistream receiver. The PC-side tab selects an installed Azahar executable and launches it, while guiding the user to Azahar's built-in **Connect to Artic Base** command. It does not embed or modify Azahar or Artic Base Server.
 
-Each tab should have its own connection status, settings, help text, and diagnostics. Selecting one mode must not silently change the other mode's configuration.
+## Build and downloads
 
-The PC-side tab should only be enabled when a compatible emulator and Artic-compatible console service are detected/configured. Choccy should use documented upstream integration points rather than copying emulator code or claiming to be an emulator itself.
-
-## What gets built today
-
-The current GitHub Actions build produces:
-
-- A Windows receiver bundle based on upstream Chokistream, packaged with a private Java runtime.
-- A 3DS companion bundle containing upstream ChirunoMod CIA files.
-
-The current Windows bundle is not yet a custom two-tab application. The planned interface and PC-side mode require additional implementation.
-
-## Install and run the current baseline
-
-1. Open this repository's Actions tab and open the latest successful build.
-2. Download and extract the Windows and 3DS client artifacts.
-3. On the 3DS, use FBI to install ChirunoMod.cia and ChLoad.cia.
-4. Install ChLoad_HIMEM.cia only when using games that require Old 3DS extended-memory mode.
-5. Run the Windows receiver and follow its connection instructions.
-
-Use a private local network. Ideally, connect the PC to the router by Ethernet and the 3DS over 2.4 GHz Wi-Fi. Keep both on the same LAN. Do not attempt to bypass network restrictions on managed or public networks.
-
-## Performance principles
-
-- Keep Old 3DS work as low as the selected protocol permits.
-- Measure packet arrival, complete-frame timing, decode time, display timing, and latency separately.
-- Use bounded buffering and prefer the newest complete frame for live mirroring.
-- Do not describe interpolated frames as newly captured frames.
-- Do not claim performance gains until tested on the same console, game, and network.
+Open the repository's **Actions** tab and download the latest successful **choccy-builds** artifact. It contains:
+- `Choccy-Windows.zip` — Choccy shell, private Java runtime, and Chokistream JAR.
+- `Choccy-3DS-Client.zip` — upstream ChirunoMod companion files.
 
 ## Upstream projects and attribution
 
 - PC receiver: https://github.com/Eiim/Chokistream
 - Old 3DS screen streaming: https://github.com/ChainSwordCS/ChirunoMod
-- PC-side emulation and Artic integration: https://github.com/azahar-emu/azahar and https://github.com/azahar-emu/ArticBaseServer
+- Emulator: https://github.com/azahar-emu/azahar
+- Artic Base Server: https://github.com/azahar-emu/ArticBaseServer
 
-Choccy is an integration project, not the original author of these components. Preserve upstream names, credits, notices, and license terms. See THIRD_PARTY_NOTICES.md.
+Choccy is an integration project, not the original author of these components. Preserve upstream names, credits, notices, and license terms. See `THIRD_PARTY_NOTICES.md`.
 
-## Important limitations
+## Network and legal notes
 
-CI packaging does not prove live streaming, game compatibility, or a particular FPS/latency. Artic Base's resource-forwarding mode is not screen mirroring and requires separate real-device compatibility testing.
+Use a private local network you control; do not attempt to bypass restrictions on managed or public networks. Use your own legally obtained game content and follow the upstream projects' terms. Do not distribute copyrighted game data, console keys, or system files.
